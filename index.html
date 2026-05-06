@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LĒNĀ MODE</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════
+   RESET & BASE
+══════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #F5EFE0;
+  color: #2C2C2C;
+  overflow-x: hidden;
+  cursor: none;
+}
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { text-decoration: none; color: inherit; }
+
+/* ══════════════════════════════════
+   VARIABLES
+══════════════════════════════════ */
+:root {
+  --cream:      #F5EFE0;
+  --terracotta: #C4622D;
+  --sage:       #7A9E7E;
+  --deep-green: #2D5016;
+  --mustard:    #E8B84B;
+  --blush:      #E8C4B8;
+  --charcoal:   #2C2C2C;
+  --rust:       #A8442A;
+  --lavender:   #C4B8D4;
+}
+
+/* ══════════════════════════════════
+   CURSOR
+══════════════════════════════════ */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--terracotta);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .25s, height .25s, background .25s;
+}
+.cursor-ring {
+  position: fixed;
+  width: 34px; height: 34px;
+  border: 2px solid var(--terracotta);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .3s, height .3s, opacity .3s;
+  opacity: .55;
+}
+body:hover .cursor, body:hover .cursor-ring { opacity: 1; }
+
+/* ══════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════ */
+.progress-bar {
+  position: fixed; top: 0; left: 0;
+  height: 3px; width: 0%;
+  background: var(--terracotta);
+  z-index: 200;
+  transition: width .1s linear;
+}
+
+/* ══════════════════════════════════
+   NAV
+══════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 3rem;
+  transition: background .4s, box-shadow .4s, padding .3s;
+}
+nav.scrolled {
+  background: rgba(245,239,224,.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 24px rgba(0,0,0,.08);
+  padding: 1rem 3rem;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem; font-weight: 900;
+  letter-spacing: .15em;
+}
+.nav-links { display: flex; gap: 2.2rem; list-style: none; }
+.nav-links a {
+  font-size: .75rem; font-weight: 500;
+  letter-spacing: .15em; text-transform: uppercase;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute;
+  bottom: -3px; left: 0; width: 0; height: 2px;
+  background: var(--terracotta);
+  transition: width .3s;
+}
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: var(--terracotta); color: #fff;
+  padding: .55rem 1.4rem;
+  font-size: .72rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer; transition: background .3s, transform .2s;
+}
+.nav-cta:hover { background: var(--rust); transform: translateY(-2px); }
+
+/* ══════════════════════════════════
+   HERO
+══════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.hero-left {
+  background: var(--sage);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 9rem 5rem 5rem;
+  position: relative; overflow: hidden;
+}
+.hero-left::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 80%, rgba(45,80,22,.3), transparent 60%);
+}
+.hero-eyebrow {
+  font-size: .68rem; letter-spacing: .25em; text-transform: uppercase;
+  color: rgba(245,239,224,.75); font-weight: 500;
+  margin-bottom: 1.8rem; position: relative;
+  opacity: 0; animation: fadeUp .9s .2s forwards;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.2rem,5.5vw,5.5rem);
+  font-weight: 900; line-height: 1.0;
+  color: var(--cream); margin-bottom: 1.5rem;
+  position: relative;
+  opacity: 0; animation: fadeUp .9s .4s forwards;
+}
+.hero-title em { font-style: italic; color: var(--mustard); }
+.hero-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem; font-weight: 300; line-height: 1.75;
+  color: rgba(245,239,224,.85); margin-bottom: 2.5rem;
+  position: relative;
+  opacity: 0; animation: fadeUp .9s .6s forwards;
+}
+.hero-btns {
+  display: flex; gap: 1rem; margin-bottom: 2.5rem;
+  opacity: 0; animation: fadeUp .9s .8s forwards;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: .6rem;
+  background: var(--mustard); color: var(--charcoal);
+  padding: 1rem 2.2rem;
+  font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  transition: background .3s, transform .3s, box-shadow .3s;
+}
+.btn-primary:hover {
+  background: var(--terracotta); color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(196,98,45,.35);
+}
+.btn-primary span { transition: transform .3s; }
+.btn-primary:hover span { transform: translateX(5px); }
+.btn-ghost {
+  display: inline-flex; align-items: center;
+  border: 1.5px solid rgba(245,239,224,.4); color: var(--cream);
+  padding: 1rem 2rem;
+  font-size: .78rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  transition: border-color .3s, background .3s;
+}
+.btn-ghost:hover { border-color: var(--cream); background: rgba(245,239,224,.1); }
+.hero-pills {
+  display: flex; gap: .75rem; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp .9s 1s forwards;
+}
+.pill {
+  padding: .35rem 1rem; border-radius: 100px;
+  font-size: .68rem; font-weight: 600; letter-spacing: .05em;
+}
+.pill-green  { background: rgba(122,158,126,.25); color: var(--cream); }
+.pill-rust   { background: rgba(196,98,45,.3);   color: var(--cream); }
+.pill-gold   { background: rgba(232,184,75,.3);   color: var(--cream); }
+
+/* Hero Right */
+.hero-right {
+  position: relative; overflow: hidden;
+  background: #EDE7D4;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px; height: 100%; padding: 6px;
+}
+.hg-item {
+  position: relative; overflow: hidden;
+  opacity: 0; transform: scale(.94);
+  animation: scaleIn .8s forwards;
+}
+.hg-item:nth-child(1) { animation-delay: .4s; }
+.hg-item:nth-child(2) { animation-delay: .6s; }
+.hg-item:nth-child(3) { animation-delay: .8s; }
+.hg-1 { grid-row: 1 / 3; }
+.hg-item img { transition: transform 7s ease; }
+.hg-item:hover img { transform: scale(1.07); }
+.hg-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 60%);
+}
+.hg-label {
+  position: absolute; bottom: 1.2rem; left: 1.2rem; right: 1.2rem;
+  z-index: 2; color: #fff;
+}
+.hg-label small { display: block; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+.hg-label strong { font-family: 'Playfair Display', serif; font-size: 1.15rem; }
+
+/* Floating badges */
+.hero-badge {
+  position: absolute; z-index: 10;
+  background: var(--cream);
+  border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,.15);
+}
+.b1 { width: 120px; height: 120px; top: 18%; right: 12%; animation: float 5s ease-in-out infinite; opacity:0; animation: fadeIn .6s 1.3s forwards, float 5s 1.9s ease-in-out infinite; }
+.b2 { width: 96px;  height: 96px;  bottom: 22%; left: 6%; animation: float 6.5s 1s ease-in-out infinite; opacity:0; animation: fadeIn .6s 1.6s forwards, float 6.5s 2.2s ease-in-out infinite; }
+.badge-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--terracotta); line-height: 1; }
+.badge-txt { font-size: .6rem; letter-spacing: .08em; text-align: center; padding: 0 .4rem; color: var(--charcoal); }
+
+/* ══════════════════════════════════
+   MARQUEE
+══════════════════════════════════ */
+.marquee-strip { background: var(--mustard); padding: .9rem 0; overflow: hidden; }
+.marquee-track {
+  display: flex; width: max-content;
+  animation: marquee 22s linear infinite;
+}
+.mq {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; font-weight: 700;
+  padding: 0 2.5rem; white-space: nowrap;
+  color: var(--charcoal);
+}
+
+/* ══════════════════════════════════
+   LAYOUT HELPERS
+══════════════════════════════════ */
+.container { max-width: 1300px; margin: 0 auto; padding: 0 3.5rem; }
+.narrow { max-width: 700px; text-align: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+
+/* ══════════════════════════════════
+   SECTION LABELS & HEADINGS
+══════════════════════════════════ */
+.label {
+  display: inline-block;
+  font-size: .65rem; font-weight: 600;
+  letter-spacing: .3em; text-transform: uppercase;
+  color: var(--terracotta); margin-bottom: .9rem;
+}
+.label.light { color: var(--mustard); }
+.label.gold  { color: var(--mustard); }
+.label.dark  { color: var(--deep-green); }
+.label.sage  { color: var(--sage); }
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.2rem, 3.5vw, 3.6rem);
+  font-weight: 700; line-height: 1.1;
+  margin-bottom: 1.2rem;
+}
+h2 em { font-style: italic; color: var(--terracotta); }
+h2.light { color: var(--cream); }
+h2.light em { color: var(--mustard); }
+h2.dark-h { color: var(--charcoal); }
+h2.dark-h em { color: var(--rust); }
+.section-header { text-align: center; max-width: 700px; margin: 0 auto 4rem; }
+.section-header p, .section-header .light-p { color: #666; line-height: 1.8; }
+.section-header .light { color: rgba(245,239,224,.75); }
+
+/* ══════════════════════════════════
+   SECTION BACKGROUNDS
+══════════════════════════════════ */
+.section-about   { padding: 7rem 0; background: var(--cream); }
+.section-dark    { padding: 7rem 0; background: var(--charcoal); }
+.section-rust    { padding: 7rem 0; background: var(--terracotta); }
+.section-cream   { padding: 7rem 0; background: var(--cream); }
+.section-sage    { padding: 7rem 0; background: var(--sage); }
+.section-mustard { padding: 7rem 0; background: var(--mustard); }
+.section-blush   { padding: 7rem 0; background: var(--blush); }
+.section-darkgreen { padding: 7rem 0; background: var(--deep-green); }
+
+/* ══════════════════════════════════
+   ABOUT
+══════════════════════════════════ */
+.about-visual { position: relative; }
+.about-img-wrap { position: relative; }
+.about-img-wrap img { height: 520px; }
+.about-tag-float {
+  position: absolute; bottom: 2rem; left: -2rem;
+  background: var(--cream);
+  padding: 1rem 1.3rem;
+  display: flex; gap: 1rem; align-items: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+}
+.tag-icon { font-size: 1.8rem; }
+.about-tag-float strong { display: block; font-size: .9rem; font-weight: 600; }
+.about-tag-float small  { font-size: .72rem; color: #888; }
+.about-accent-img {
+  position: absolute; top: -2.5rem; right: -2.5rem;
+  width: 160px; height: 160px;
+  border: 5px solid var(--cream); overflow: hidden;
+}
+.about-accent-block {
+  position: absolute; top: -1.5rem; right: -1.5rem;
+  width: 80px; height: 80px;
+  background: var(--terracotta); z-index: -1;
+}
+.about-text p { color: #555; line-height: 1.85; margin-bottom: 1rem; }
+.lead-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem; font-style: italic; font-weight: 300;
+  color: var(--charcoal); line-height: 1.65; margin-bottom: 1.2rem;
+}
+.about-stats {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+  margin-top: 2.5rem; border-top: 1px solid rgba(0,0,0,.1);
+  padding-top: 2rem;
+}
+.stat-n {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem; font-weight: 900; color: var(--terracotta); line-height: 1;
+}
+.stat-unit { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--terracotta); }
+.stat p { font-size: .75rem; color: #888; letter-spacing: .05em; margin-top: .4rem; }
+
+/* ══════════════════════════════════
+   PRINCIPLES
+══════════════════════════════════ */
+.principles-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 1px;
+  background: #444;
+}
+.pc {
+  background: #333; padding: 2.8rem 2.2rem;
+  position: relative; overflow: hidden;
+  transition: background .3s, transform .3s;
+  cursor: default;
+}
+.pc:hover { background: #3c3c3c; transform: translateY(-5px); }
+.pc-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: var(--c, var(--terracotta));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s ease;
+}
+.pc:hover .pc-bar { transform: scaleX(1); }
+.pc-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem; font-weight: 900;
+  color: rgba(255,255,255,.05);
+  position: absolute; top: .5rem; right: 1rem;
+  line-height: 1;
+}
+.pc-icon { font-size: 2rem; margin-bottom: 1.2rem; display: block; }
+.pc h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem; color: var(--cream); margin-bottom: .8rem;
+}
+.pc p { font-size: .88rem; color: rgba(245,239,224,.55); line-height: 1.75; }
+
+/* ══════════════════════════════════
+   IMPACT
+══════════════════════════════════ */
+.impact-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6rem; align-items: start; }
+.impact-left p.light-p { color: rgba(245,239,224,.8); line-height: 1.8; margin-top: 1rem; }
+.impact-quote {
+  margin-top: 2rem;
+  border-left: 3px solid var(--mustard);
+  padding: 1rem 1.5rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-style: italic;
+  color: rgba(245,239,224,.9); line-height: 1.6;
+}
+.impact-quote cite { display: block; margin-top: .5rem; font-size: .8rem; font-style: normal; opacity: .6; }
+.impact-right {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;
+}
+.fact-card {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 2rem 1.8rem; position: relative;
+  transition: background .3s, transform .3s;
+}
+.fact-card:hover { background: rgba(255,255,255,.18); transform: translateY(-4px); }
+.fact-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem; font-weight: 900;
+  color: var(--mustard); line-height: 1; margin-bottom: .75rem;
+}
+.fact-card p { font-size: .88rem; color: rgba(245,239,224,.85); line-height: 1.65; }
+.fact-icon {
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  font-size: 1.4rem; opacity: .35;
+}
+
+/* ══════════════════════════════════
+   TIPS
+══════════════════════════════════ */
+.tips-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1.8rem;
+}
+.tip {
+  background: #fff; padding: 2.5rem 2rem;
+  border-bottom: 4px solid var(--accent, var(--sage));
+  box-shadow: 0 2px 18px rgba(0,0,0,.05);
+  transition: transform .3s, box-shadow .3s;
+  position: relative;
+}
+.tip:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.1); }
+.tip-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.tip-emoji { font-size: 2.2rem; }
+.tip-badge {
+  font-size: .6rem; letter-spacing: .12em; text-transform: uppercase;
+  background: var(--cream); padding: .25rem .7rem; color: var(--terracotta); font-weight: 600;
+}
+.tip h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 700; margin-bottom: .75rem;
+}
+.tip p { font-size: .88rem; color: #666; line-height: 1.8; }
+
+/* ══════════════════════════════════
+   QUOTE BREAK
+══════════════════════════════════ */
+.quote-break {
+  background: var(--lavender);
+  padding: 6rem 3rem; text-align: center;
+  position: relative;
+}
+.qb-deco {
+  font-family: 'Playfair Display', serif;
+  font-size: 10rem; font-weight: 900; line-height: .4;
+  color: rgba(196,98,45,.18);
+  user-select: none; margin-bottom: 1rem;
+}
+.quote-break blockquote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.4rem,2.5vw,2.2rem);
+  font-style: italic; font-weight: 400;
+  max-width: 800px; margin: 0 auto 1.5rem; line-height: 1.55;
+  color: var(--charcoal);
+}
+.quote-break cite {
+  font-size: .78rem; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(44,44,44,.5); font-style: normal;
+}
+
+/* ══════════════════════════════════
+   MATERIALS
+══════════════════════════════════ */
+.section-sage .light-p { color: rgba(245,239,224,.8); }
+.materials-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
+.mat {
+  background: rgba(255,255,255,.12);
+  overflow: hidden;
+  transition: transform .3s, background .3s;
+}
+.mat:hover { transform: translateY(-5px); background: rgba(255,255,255,.18); }
+.mat-img { height: 220px; overflow: hidden; }
+.mat-img img { transition: transform 6s ease; }
+.mat:hover .mat-img img { transform: scale(1.06); }
+.mat-body { padding: 1.8rem; }
+.mat-body h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; color: var(--cream); margin-bottom: .75rem;
+}
+.mat-body p { font-size: .88rem; color: rgba(245,239,224,.7); line-height: 1.75; margin-bottom: 1rem; }
+.mat-tags { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mat-tags span {
+  border: 1px solid rgba(245,239,224,.3); color: rgba(245,239,224,.75);
+  font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+  padding: .22rem .65rem;
+}
+
+/* ══════════════════════════════════
+   BRANDS
+══════════════════════════════════ */
+.brands-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+.brand {
+  border: 1.5px solid rgba(0,0,0,.08); padding: 2.2rem;
+  transition: border-color .3s, transform .3s, box-shadow .3s;
+}
+.brand:hover {
+  border-color: var(--terracotta);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 36px rgba(196,98,45,.1);
+}
+.brand-head { display: flex; gap: 1.2rem; align-items: center; margin-bottom: 1rem; }
+.brand-head img { width: 60px; height: 60px; border-radius: 4px; flex-shrink: 0; object-fit: cover; }
+.brand-head h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+.brand-loc { font-size: .7rem; letter-spacing: .1em; color: var(--terracotta); text-transform: uppercase; }
+.brand p { font-size: .88rem; color: #666; line-height: 1.75; margin-bottom: 1rem; }
+.brand-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.brand-tags span {
+  background: var(--cream); border: 1px solid rgba(0,0,0,.1);
+  padding: .2rem .65rem; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase;
+}
+.brand-rating { font-size: .82rem; color: var(--mustard); }
+.brand-rating small { color: #999; font-size: .78rem; margin-left: .5rem; }
+
+/* ══════════════════════════════════
+   GUIDE
+══════════════════════════════════ */
+.guide-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6rem; align-items: start; }
+.guide-left h2.dark-h { margin-bottom: 1rem; }
+.guide-left .dark-p { color: rgba(44,44,44,.7); line-height: 1.8; margin-bottom: 1.5rem; }
+.guide-img { margin-top: 2rem; height: 280px; overflow: hidden; }
+.guide-img img { transition: transform 6s ease; }
+.guide-img:hover img { transform: scale(1.05); }
+.step { display: flex; gap: 1.8rem; margin-bottom: 2.2rem; align-items: flex-start; }
+.step-n {
+  width: 48px; height: 48px; flex-shrink: 0;
+  background: var(--charcoal); color: var(--cream);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 900;
+}
+.step h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: .45rem; }
+.step p { font-size: .88rem; color: rgba(44,44,44,.7); line-height: 1.75; }
+
+/* ══════════════════════════════════
+   REVIEWS
+══════════════════════════════════ */
+.reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.8rem; }
+.review {
+  background: var(--cream); padding: 2.5rem 2.2rem;
+  transition: transform .3s, box-shadow .3s;
+}
+.review:hover { transform: translateY(-6px); box-shadow: 0 18px 48px rgba(0,0,0,.08); }
+.review-stars { font-size: 1rem; color: var(--mustard); margin-bottom: 1.2rem; letter-spacing: 3px; }
+.review-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem; font-style: italic;
+  color: var(--charcoal); line-height: 1.7; margin-bottom: 1.8rem;
+}
+.review-author { display: flex; gap: 1rem; align-items: center; }
+.review-av {
+  width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-family: 'Playfair Display', serif;
+  font-size: 1.2rem; font-weight: 700;
+}
+.review-author strong { display: block; font-size: .9rem; font-weight: 600; }
+.review-author small { font-size: .75rem; color: #999; }
+
+/* ══════════════════════════════════
+   NEWSLETTER
+══════════════════════════════════ */
+.section-darkgreen .section-header,
+.section-darkgreen .narrow {
+  color: var(--cream);
+}
+.section-darkgreen h2 { color: var(--cream); }
+.section-darkgreen h2 em { color: var(--sage); }
+.section-darkgreen .light-p { color: rgba(245,239,224,.7); line-height: 1.8; margin: 1.2rem 0 2.5rem; }
+.nl-form { display: flex; max-width: 480px; margin: 0 auto; }
+.nl-form input {
+  flex: 1; padding: 1rem 1.4rem;
+  background: rgba(255,255,255,.08);
+  border: 1.5px solid rgba(255,255,255,.15); border-right: none;
+  color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: .9rem;
+  outline: none; transition: background .3s, border-color .3s;
+}
+.nl-form input::placeholder { color: rgba(245,239,224,.35); }
+.nl-form input:focus { background: rgba(255,255,255,.13); border-color: var(--sage); }
+.nl-form button {
+  padding: 1rem 1.8rem; background: var(--mustard);
+  color: var(--charcoal);
+  border: none; font-family: 'DM Sans', sans-serif;
+  font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: background .3s, color .3s;
+}
+.nl-form button:hover { background: var(--sage); color: var(--cream); }
+.nl-note { font-size: .75rem; color: rgba(245,239,224,.35); margin-top: 1.2rem; }
+
+/* ══════════════════════════════════
+   FOOTER
+══════════════════════════════════ */
+footer { background: var(--charcoal); padding: 5rem 0 2rem; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3.5rem; margin-bottom: 3.5rem; }
+.f-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; font-weight: 900; color: var(--cream);
+  letter-spacing: .12em; margin-bottom: 1rem;
+}
+.footer-brand p { color: rgba(245,239,224,.45); font-size: .88rem; line-height: 1.8; margin-bottom: 1.5rem; max-width: 280px; }
+.socials { display: flex; gap: .75rem; }
+.socials a {
+  width: 38px; height: 38px;
+  border: 1px solid rgba(255,255,255,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: var(--cream);
+  transition: border-color .3s, background .3s;
+}
+.socials a:hover { border-color: var(--mustard); background: rgba(232,184,75,.1); }
+.footer-col h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem; color: var(--cream); margin-bottom: 1.3rem;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+.footer-col a { color: rgba(245,239,224,.45); font-size: .85rem; transition: color .3s; }
+.footer-col a:hover { color: var(--mustard); }
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,.07); padding-top: 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-bottom p { color: rgba(245,239,224,.28); font-size: .8rem; }
+.eco-badges { display: flex; gap: 1rem; }
+.eco-badges span {
+  padding: .28rem .8rem;
+  border: 1px solid rgba(122,158,126,.3); color: var(--sage);
+  font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* ══════════════════════════════════
+   BACK TO TOP
+══════════════════════════════════ */
+.back-top {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 80;
+  width: 46px; height: 46px;
+  background: var(--terracotta); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; font-weight: 700;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity .3s, transform .3s, background .3s;
+}
+.back-top.visible { opacity: 1; transform: translateY(0); }
+.back-top:hover { background: var(--deep-green); }
+
+/* ══════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════ */
+@keyframes fadeUp  { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn  { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+@keyframes float   { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-14px); } }
+@keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+
+/* ══════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════ */
+.reveal, .reveal-left, .reveal-right {
+  opacity: 0; transition: opacity .75s, transform .75s;
+}
+.reveal       { transform: translateY(36px); }
+.reveal-left  { transform: translateX(-36px); }
+.reveal-right { transform: translateX(36px); }
+.reveal.visible, .reveal-left.visible, .reveal-right.visible {
+  opacity: 1; transform: translate(0);
+}</style></head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">LĒNĀ MODE</div>
+  <ul class="nav-links">
+    <li><a href="#par-mums">Par mums</a></li>
+    <li><a href="#principi">Principi</a></li>
+    <li><a href="#ietekme">Ietekme</a></li>
+    <li><a href="#padomi">Padomi</a></li>
+    <li><a href="#materiali">Materiāli</a></li>
+    <li><a href="#zimoli">Zīmoli</a></li>
+  </ul>
+ <a href="#par-mums" class="nav-cta">Uzzini vairāk</a>
+</nav>
+
+<!-- ═══════════════════════════════════ HERO ═══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-left">
+    <span class="hero-eyebrow">✦ Apzinīga mode · Ilgtspējīga dzīve ✦</span>
+    <h1 class="hero-title">Mode ar<br><em>sirds&shy;apziņu</em></h1>
+    <p class="hero-sub">Lēnā mode nav tikai apģērbs — tā ir dzīvesveids, kurā katrs pirkums ir pārdomāts, katrs gabals ir mīlēts, un katrs audums stāsta stāstu.</p>
+    <div class="hero-btns">
+      <a href="#par-mums" class="btn-primary">Sāc ceļojumu <span>→</span></a>
+      <a href="#ietekme" class="btn-ghost">Skatīt faktus</a>
+    </div>
+    <div class="hero-pills">
+      <span class="pill pill-green">🌿 Bez pesticīdiem</span>
+      <span class="pill pill-rust">♻️ Aprites ekonomika</span>
+      <span class="pill pill-gold">⚖️ Godīga samaksa</span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-grid">
+      <div class="hg-item hg-1">
+        <div class="hg-overlay"></div>
+        <img src="https://cdn.shopify.com/s/files/1/0514/3992/7462/files/maglia_di_lino_fibra_biologica_naturale_colore_beige_1024x1024.jpg?v=1722003308?w=600&q=80" alt="Lēnā mode">
+        <div class="hg-label">
+          <strong>Dabīgi audumi</strong>
+        </div>
+      </div>
+      <div class="hg-item hg-2">
+        <div class="hg-overlay"></div>
+        <img src="https://www.pascuali.de/cdn/shop/articles/Titel_7b923035-43fb-49c5-a4fb-10e34f42dff5.jpg?v=1741887049&width=1000?w=400&q=80" alt="Ilgtspējīga mode">
+        <div class="hg-label">
+          <strong>Roku darbs</strong>
+        </div>
+      </div>
+      <div class="hg-item hg-3">
+        <div class="hg-overlay"></div>
+        <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=400&q=80" alt="Apzinīga mode">
+        <div class="hg-label">
+          <strong>Ilgtspēja</strong>
+        </div>
+      </div>
+    </div>
+    <div class="hero-badge b1">
+      <span class="badge-num">100%</span>
+      <span class="badge-txt">Dabīgi<br>materiāli</span>
+    </div>
+    <div class="hero-badge b2">
+      <span class="badge-num">0</span>
+      <span class="badge-txt">Toksiskas<br>vielas</span>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="mq">✦ Ilgtspējīga mode</span><span class="mq">✦ Ētiski ražots</span><span class="mq">✦ Dabīgi audumi</span><span class="mq">✦ Apzinīgs pirkums</span><span class="mq">✦ Planētai draudzīgi</span><span class="mq">✦ Godīga darba samaksa</span><span class="mq">✦ Nulles atkritumi</span><span class="mq">✦ Mīli to, ko valkā</span>
+    <span class="mq">✦ Ilgtspējīga mode</span><span class="mq">✦ Ētiski ražots</span><span class="mq">✦ Dabīgi audumi</span><span class="mq">✦ Apzinīgs pirkums</span><span class="mq">✦ Planētai draudzīgi</span><span class="mq">✦ Godīga darba samaksa</span><span class="mq">✦ Nulles atkritumi</span><span class="mq">✦ Mīli to, ko valkā</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PAR MUMS ═══════════════════════════════════ -->
+<section id="par-mums" class="section-about">
+  <div class="container grid-2">
+    <div class="about-visual reveal-left">
+      <div class="about-img-wrap">
+        <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=700&q=80" alt="Apzinīga mode">
+        <div class="about-tag-float">
+          <span class="tag-icon">🌿</span>
+          <div>
+            <strong>Videi draudzīgi</strong>
+            <small>Sertificēts</small>
+          </div>
+        </div>
+      </div>
+      <div class="about-accent-img">
+        <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=300&q=80" alt="Šūšana">
+      </div>
+      <div class="about-accent-block"></div>
+    </div>
+
+    <div class="about-text reveal-right">
+      <span class="label">Par lēno modi</span>
+      <h2>Kāpēc <em>lēnāk</em><br>nozīmē labāk?</h2>
+      <p class="lead-text">Lēnā mode ir pretestības kustība steidzīgajai, netaisnīgajai ātrās modes pasaulei, kurā apģērbi tiek ražoti ātrāk nekā jebkad agrāk.</p>
+      <p>Ātrā mode ir viena no lielākajiem piesārņojuma avotiem pasaulē. Tekstilrūpniecība rada 10% no globālajām CO₂ emisijām, izmanto vairāk ūdens nekā lauksaimniecība un ražo plastmasas piesārņojumu, kas nonāk mūsu okeānos katru dienu.</p>
+      <p>Lēnās modes filozofija balstās uz trim principiem: <strong>mazāk, bet labāk</strong> — izvēlies kvalitatīvus priekšmetus, kas kalpo gadiem; <strong>ētiski ražots</strong> — atbalsti zīmolus, kas godīgi maksā; <strong>aprites ekonomika</strong> — dod otru dzīvi lietotiem apģērbiem.</p>
+      <div class="about-stats">
+        <div class="stat">
+          <span class="stat-n" data-target="92">0</span><span class="stat-unit">M</span>
+          <p>tonnu tekstilatkritumu gadā</p>
+        </div>
+        <div class="stat">
+          <span class="stat-n" data-target="10">0</span><span class="stat-unit">%</span>
+          <p>globālo CO₂ emisiju</p>
+        </div>
+        <div class="stat">
+          <span class="stat-n" data-target="3">0</span><span class="stat-unit">×</span>
+          <p>vairāk pērkam vs. 2000.g.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ PRINCIPI ═══════════════════════════════════ -->
+<section id="principi" class="section-dark">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label light">Mūsu vērtības</span>
+      <h2 class="light">Četri lēnās modes<br><em>stūrakmeņi</em></h2>
+      <p class="light">Lēnā mode ir dziļi pārdomāta pieeja apģērbam, kas ciena cilvēkus un planētu.</p>
+    </div>
+    <div class="principles-grid">
+      <div class="pc reveal">
+        <div class="pc-num">01</div>
+        <div class="pc-icon">🌿</div>
+        <h3>Ilgtspēja</h3>
+        <p>Dabai draudzīgi materiāli un ražošanas procesi, kas samazina ietekmi uz vidi. Organiska kokvilna, lins un pārstrādātas šķiedras.</p>
+        <div class="pc-bar" style="--c: #7A9E7E"></div>
+      </div>
+      <div class="pc reveal">
+        <div class="pc-num">02</div>
+        <div class="pc-icon">⚖️</div>
+        <h3>Ētiski ražots</h3>
+        <p>Godīga darba samaksa, droši darba apstākļi un cieņpilna attieksme pret visiem cilvēkiem ražošanas ķēdē.</p>
+        <div class="pc-bar" style="--c: #C4622D"></div>
+      </div>
+      <div class="pc reveal">
+        <div class="pc-num">03</div>
+        <div class="pc-icon">✂️</div>
+        <h3>Kvalitāte</h3>
+        <p>Rūpīgi izgatavoti apģērbi, kas kalpo gadiem, nevis sezonām. Laba apdare, izturīgi audumi, laika pārbaudīts dizains.</p>
+        <div class="pc-bar" style="--c: #E8B84B"></div>
+      </div>
+      <div class="pc reveal">
+        <div class="pc-num">04</div>
+        <div class="pc-icon">🔄</div>
+        <h3>Aprite</h3>
+        <p>Remontēt, pārstrādāt, mainīt un pārdot tālāk — nevis izmest. Katrs apģērba gabals var dzīvot jaunas dzīves.</p>
+        <div class="pc-bar" style="--c: #C4B8D4"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ IETEKME ═══════════════════════════════════ -->
+<section id="ietekme" class="section-rust">
+  <div class="container">
+    <div class="impact-layout">
+      <div class="impact-left reveal-left">
+        <span class="label gold">Reālie skaitļi</span>
+        <h2 class="light">Modes<br><em class="light-em">ietekme</em></h2>
+        <p class="light-p">Ātrā mode ir atstājusi milzīgas pēdas uz mūsu planētas. Šeit ir fakti, kas liek domāt pirms nospiedīsi "pirkt".</p>
+        <blockquote class="impact-quote">
+          "Ja nevar atļauties godīgi maksāt cilvēkiem, kas to šuj, tad to nevar atļauties pirkt."
+          <cite>— Lēnās modes kustība</cite>
+        </blockquote>
+      </div>
+      <div class="impact-right">
+        <div class="fact-card reveal">
+          <div class="fact-num">20%</div>
+          <p>no pasaules rūpnieciskā ūdens piesārņojuma nāk no audumu krāsošanas un apstrādes procesiem.</p>
+          <div class="fact-icon">💧</div>
+        </div>
+        <div class="fact-card reveal">
+          <div class="fact-num">500K</div>
+          <p>tonnu plastmasas mikrošķiedru nonāk okeānā katru gadu no sintētisko audumu mazgāšanas.</p>
+          <div class="fact-icon">🌊</div>
+        </div>
+        <div class="fact-card reveal">
+          <div class="fact-num">1 no 6</div>
+          <p>cilvēku pasaulē strādā modes industrijā — bieži par minimālu atalgojumu un sliktā darba vidē.</p>
+          <div class="fact-icon">👥</div>
+        </div>
+        <div class="fact-card reveal">
+          <div class="fact-num">85%</div>
+          <p>no visiem apģērbiem, ko iegādājamies, galu galā nonāk poligonā vai tiek sadedzināti.</p>
+          <div class="fact-icon">🔥</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ PADOMI ═══════════════════════════════════ -->
+<section id="padomi" class="section-cream">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Praktiskā rokasgrāmata</span>
+      <h2>Kā sākt <em>lēno modi</em> jau šodien</h2>
+      <p>Pāreja uz apzinīgāku apģērba izvēli nav jānotiek vienā dienā. Sāciet ar maziem soļiem.</p>
+    </div>
+    <div class="tips-grid">
+      <div class="tip reveal" style="--accent:#7A9E7E">
+        <div class="tip-top">
+          <span class="tip-emoji">🛑</span>
+          <span class="tip-badge">Pirmais solis</span>
+        </div>
+        <h3>30 dienu pauze</h3>
+        <p>Pirms katra jauna pirkuma uzgaidi 30 dienas. Ja pēc mēneša joprojām gribi to gabalu, tā ir apzinīga izvēle, nevis impulss.</p>
+      </div>
+      <div class="tip reveal" style="--accent:#C4622D">
+        <div class="tip-top">
+          <span class="tip-emoji">🔍</span>
+          <span class="tip-badge">Iepazīšanās</span>
+        </div>
+        <h3>Audits savā skapī</h3>
+        <p>Izliec visu no skapja. Skaties, kas tev patiesībā ir. Bieži mums jau pieder perfektais tērps — tas vienkārši bijis paslēpts aizmugurē.</p>
+      </div>
+      <div class="tip reveal" style="--accent:#E8B84B">
+        <div class="tip-top">
+          <span class="tip-emoji">♻️</span>
+        </div>
+        <h3>Pērc lietotu</h3>
+        <p>Vinted, Depop, lietotu apģērbu veikali — dārgumu krātuves! Tu vari atrast unikālus gabalus par desmito daļu no cenas.</p>
+      </div>
+      <div class="tip reveal" style="--accent:#C4B8D4">
+        <div class="tip-top">
+          <span class="tip-emoji">🧵</span>
+        </div>
+        <h3>Mācies labot</h3>
+        <p>Vienkārša pogas piešūšana var pagarināt apģērba mūžu gadiem. Daudzas pilsētas piedāvā bezmaksas šūšanas darbnīcas.</p>
+      </div>
+      <div class="tip reveal" style="--accent:#B8D4E8">
+        <div class="tip-top">
+          <span class="tip-emoji">🌱</span>
+        </div>
+        <h3>Dabīgie audumi</h3>
+        <p>Kokvilna, lins, vilna un zīds ir bioloģiski noārdāmi. Tie elpo, ir izturīgāki un labāki gan tev, gan videi.</p>
+      </div>
+      <div class="tip reveal" style="--accent:#8B6E4E">
+        <div class="tip-top">
+          <span class="tip-emoji">🤝</span>
+        </div>
+        <h3>Atbalsti vietējos</h3>
+        <p>Vietējie dizaineri un amatnieki rada tuvumā — zemāka oglekļa pēda, zināma izcelsme, un tu atbalsti savu kopienu.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ CITĀTS ═══════════════════════════════════ -->
+<div class="quote-break">
+  <div class="qb-deco">"</div>
+  <blockquote>Modes nākotne ir apzinīga — katrs drānas gabals ir stāsts, kas dzīvo ilgi.</blockquote>
+  <cite>— Lēnās modes filozofija</cite>
+</div>
+
+<!-- ═══════════════════════════════════ MATERIĀLI ═══════════════════════════════════ -->
+<section id="materiali" class="section-sage">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label gold">Audumu pasaule</span>
+      <h2 class="light">Labākie <em>dabīgie</em> materiāli</h2>
+      <p class="light-p">Auduma izvēle ir viena no svarīgākajām lēmumiem lēnajā modē. Dabīgie materiāli elpo, ilgāk kalpo un noārdās dabiski.</p>
+    </div>
+    <div class="materials-grid">
+      <div class="mat reveal">
+        <div class="mat-img"><img src="https://images.unsplash.com/photo-1754611341458-5bb2b30f7097?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=400&q=80" alt="Lins"></div>
+        <div class="mat-body">
+          <h3>🌾 Lins</h3>
+          <p>Viens no senākajiem dabīgajiem audumiem. Izturīgs, vēsinošs vasarā, absorbē mitrumu. Audzēšanai nepieciešams maz ūdens un nav vajadzīgi pesticīdi.</p>
+          <div class="mat-tags"><span>Biodegradable</span><span>Izturīgs</span><span>Latvijā audzēts</span></div>
+        </div>
+      </div>
+      <div class="mat reveal">
+        <div class="mat-img"><img src="https://images.unsplash.com/photo-1554967651-3997ad1c43b0?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=400&q=80" alt="Kokvilna"></div>
+        <div class="mat-body">
+          <h3>☁️ Organiskā kokvilna</h3>
+          <p>Audzēta bez sintētiskiem pesticīdiem un mēslojuma. Maiga pret ādu, elpojoša un viegli mazgājams. Ideāla ikdienas apģērbam.</p>
+          <div class="mat-tags"><span>Bezpesticīdu</span><span>Maigs</span><span>GOTS sertificēts</span></div>
+        </div>
+      </div>
+      <div class="mat reveal">
+        <div class="mat-img"><img src="https://images.unsplash.com/photo-1641399423016-b2804902e555?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D?w=400&q=80" alt="Vilna"></div>
+        <div class="mat-body">
+          <h3>🐑 Vilna</h3>
+          <p>Dabīgi atjaunojams materiāls. Regulē ķermeņa temperatūru, ir pašattīrošs un smakas absorbējošs. Laba vilna kalpo gadu desmitiem.</p>
+          <div class="mat-tags"><span>Atjaunojams</span><span>Siltinošs</span><span>Pašattīrošs</span></div>
+        </div>
+      </div>
+      <div class="mat reveal">
+        <div class="mat-img"><img src="https://allianceflaxlinenhemp.eu/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6MjcyLCJwdXIiOiJibG9iX2lkIn19--8b424361f092dc502338e0854f95281fe69b611f/Les%20usages%20textiles%20du%20Chanvre.jpg?w=400&q=80" alt="Kaņepes"></div>
+        <div class="mat-body">
+          <h3>🌿 Kaņepes</h3>
+          <p>Ātri augošs augs, kas neprasa papildu mēslojumu. Audums kļūst mīkstāks ar katru mazgāšanu un ir ārkārtīgi izturīgs.</p>
+          <div class="mat-tags"><span>Ātri aug</span><span>Bez ķīmijas</span><span>Super izturīgs</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ ZĪMOLI ═══════════════════════════════════ -->
+<section id="zimoli" class="section-cream">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Ieteicamie zīmoli</span>
+      <h2>Ētiski zīmoli,<br><em>kuriem uzticēties</em></h2>
+      <p>Šie zīmoli ir nopelnījuši uzticību ar savu pārredzamību, godīgu ražošanu un ilgtspējīgiem materiāliem.</p>
+    </div>
+    <div class="brands-grid">
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://members.asicentral.com/media/35142/patagonia-logo-720.jpg?w=200&q=80" alt="Patagonia">
+          <div>
+            <h3>Patagonia</h3>
+            <span class="brand-loc">🇺🇸 USA · Dibināts 1973</span>
+          </div>
+        </div>
+        <p>Āra apģērbu pionieris ilgtspējas jomā. Viņi dod 1% no ieņēmumiem vides aizsardzībai un piedāvā bezmaksas remontu saviem produktiem.</p>
+        <div class="brand-tags"><span>B Corp</span><span>Organiskā kokvilna</span><span>Bezmaksas remonts</span></div>
+        <div class="brand-rating">★★★★★ <small>5/5 ētikas vērtējums</small></div>
+      </div>
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://i0.wp.com/happyshoes.fr/wp-content/uploads/2023/09/happy-shoes-veja-lyon-pour-enfants.png?fit=787%2C800&ssl=1?w=200&q=80" alt="Veja">
+          <div>
+            <h3>Veja</h3>
+            <span class="brand-loc">🇫🇷 Francija · Dibināts 2005</span>
+          </div>
+        </div>
+        <p>Apavi ar pilnīgu pārredzamību — no Brazīlijas lauksaimniekiem līdz Eiropas ražotnēm. Organiskā kokvilna un dzīvnieku labturība.</p>
+        <div class="brand-tags"><span>Pilna pārredzamība</span><span>Fair Trade</span><span>Brazīlija</span></div>
+        <div class="brand-rating">★★★★★ <small>5/5 ētikas vērtējums</small></div>
+      </div>
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://assets.simon.com/tenantlogos/1733.png?w=200&q=80" alt="Eileen Fisher">
+          <div>
+            <h3>Eileen Fisher</h3>
+            <span class="brand-loc">🇺🇸 USA · Dibināts 1984</span>
+          </div>
+        </div>
+        <p>Vienkāršs, laikam pāri stāvošs dizains no ilgtspējīgiem materiāliem. Pieņem atpakaļ vecas drēbes un pārstrādā tās jaunās kolekcijās.</p>
+        <div class="brand-tags"><span>Aprites programma</span><span>Lins & Zīds</span><span>Sertificēts</span></div>
+        <div class="brand-rating">★★★★☆ <small>4/5 ētikas vērtējums</small></div>
+      </div>
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://thegreenhubonline.com/wp-content/uploads/2020/10/People-Tree-Logo.jpg?w=200&q=80" alt="People Tree">
+          <div>
+            <h3>People Tree</h3>
+            <span class="brand-loc">🇬🇧 UK · Dibināts 1991</span>
+          </div>
+        </div>
+        <p>Vienots tirdzniecības pionieris modē. Strādā tieši ar amatniekiem Āzijā, nodrošinot godīgu atalgojumu un drošus darba apstākļus.</p>
+        <div class="brand-tags"><span>Fair Trade</span><span>Amatnieki</span><span>Pārredzams</span></div>
+        <div class="brand-rating">★★★★★ <small>5/5 ētikas vērtējums</small></div>
+      </div>
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://catfishwomen.com/cdn/shop/collections/nudiejeans.png?v=1658401846&width=750?w=200&q=80" alt="Nudie Jeans">
+          <div>
+            <h3>Nudie Jeans</h3>
+            <span class="brand-loc">🇸🇪 Zviedrija · Dibināts 2001</span>
+          </div>
+        </div>
+        <p>Organiskās kokvilnas džinsi ar mūža garantiju. Bezmaksas remonts jebkurā veikalā pasaulē. Vecās džinsas tiek pārstrādātas jaunās.</p>
+        <div class="brand-tags"><span>Mūža remonts</span><span>100% Organiskā</span><span>Pārredzamība</span></div>
+        <div class="brand-rating">★★★★★ <small>5/5 ētikas vērtējums</small></div>
+      </div>
+      <div class="brand reveal">
+        <div class="brand-head">
+          <img src="https://images.newsvend.info/153665-224923-2573.jpg?w=200&q=80" alt="Thought">
+          <div>
+            <h3>Thought Clothing</h3>
+            <span class="brand-loc">🇬🇧 UK · Dibināts 1995</span>
+          </div>
+        </div>
+        <p>Apģērbs no bambusa, organiskās kokvilnas un pārstrādātas plastmasas. Rūpīgi izstrādāti dizaini, kas izskatās tikpat labi pēc gadiem.</p>
+        <div class="brand-tags"><span>Bambuss</span><span>GOTS sertificēts</span><span>Ētiski ražots</span></div>
+        <div class="brand-rating">★★★★☆ <small>4/5 ētikas vērtējums</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ CEĻVEDIS ═══════════════════════════════════ -->
+<section class="section-mustard">
+  <div class="container">
+    <div class="guide-layout">
+      <div class="guide-left reveal-left">
+        <span class="label dark">Soli pa solim</span>
+        <h2 class="dark-h">Tavs ceļš uz<br><em>apzinīgu</em> modi</h2>
+        <p class="dark-p">Neatkarīgi no tā, kur tu šobrīd esi savā modes ceļā — šis plāns palīdzēs pakāpeniski pāriet uz lēno modi bez stresa.</p>
+        <div class="guide-img">
+          <img src="https://s3-media0.fl.yelpcdn.com/bphoto/WQRHfwoPCnHmq4DP2BZRtA/348s.jpg?w=500&q=80" alt="Lēnā mode ceļvedis">
+        </div>
+      </div>
+      <div class="guide-steps">
+        <div class="step reveal">
+          <div class="step-n">1</div>
+          <div>
+            <h4>Pārbaudi savu garderobi</h4>
+            <p>Izcel visu no skapja un izvērtē — ko mīli, ko valkā regulāri. Dod nevajadzīgo labdarībai vai pārdod Vinted.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">2</div>
+          <div>
+            <h4>Definē savu kapsulas garderobi</h4>
+            <p>Izveido sarakstu ar 30–40 apģērba gabalu pamatu, ko vari sajaukt un saskaņot. Kapsulas garderobe samazina lēmumus un palielina prieku.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">3</div>
+          <div>
+            <h4>Pēti pirms pērc</h4>
+            <p>Izmanto Good On You vai Rank a Brand, lai pārbaudītu zīmolu ētikas rādītājus. Uzzini, kur un kā ražots apģērbs.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">4</div>
+          <div>
+            <h4>Dod priekšroku lietotam un izvērtē nomas iespējas</h4>
+            <p>Svinībām — apsver nomas iespēju, nevis jaunu pirkumu. Lietoti apģērbi ir ievērojami lētāki un videi draudzīgāki.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-n">5</div>
+          <div>
+            <h4>Mācies rūpēties par apģērbiem</h4>
+            <p>Pareiza mazgāšana un uzglabāšana var dubultot apģērba kalpošanas laiku. Mazgā vēsā ūdenī, žāvē gaisā.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ ATSAUKSMES ═══════════════════════════════════ -->
+<section class="section-blush">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="label">Kopienas balsis</span>
+      <h2>Ko saka <em>cilvēki</em></h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Pirms gada sāku lēnās modes ceļojumu. Tagad manā skapī ir trīs reizes mazāk apģērba gabalu, bet es jūtos daudz labāk ģērbta. Katrs gabals man patīk — nekas nekarājas neizmantots."</p>
+        <div class="review-author">
+          <div class="review-av" style="background:#7A9E7E">L</div>
+          <div>
+            <strong>Lauma Krūmiņa</strong>
+            <small>Rīga, Latvija</small>
+          </div>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Sāku pirkt lietotos apģērbus Vinted un tagad ietaupu 200€ mēnesī. Mani apģērbi ir interesantāki un unikālāki nekā jebkad — un es jūtos labi ar savu izvēli."</p>
+        <div class="review-author">
+          <div class="review-av" style="background:#C4622D">M</div>
+          <div>
+            <strong>Mārtiņš Ozoliņš</strong>
+            <small>Liepāja, Latvija</small>
+          </div>
+        </div>
+      </div>
+      <div class="review reveal">
+        <div class="review-stars">★★★★★</div>
+        <p class="review-text">"Manas meitas skolas drēbes tagad ir gandrīz pilnīgi lietotas. Viņai patīk, man patīk, un planēta ir priecīga. Lēnā mode nav upuris — tā ir gudrāka dzīve."</p>
+        <div class="review-author">
+          <div class="review-av" style="background:#E8B84B">I</div>
+          <div>
+            <strong>Ilze Bērziņa</strong>
+            <small>Valmiera, Latvija</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ NEWSLETTER ═══════════════════════════════════ -->
+<section class="section-darkgreen">
+  <div class="container narrow reveal">
+    <span class="label sage">Paliec informēts</span>
+    <h2 class="light">Pievienojies lēnās modes <em>kopienai</em></h2>
+    <p class="light-p">Saņem ikmēneša rokasgrāmatu ar ilgtspējīgas garderobes padomiem, ētisku zīmolu atklājumiem un pasākumiem Latvijā.</p>
+    <div class="nl-form">
+      <input type="email" id="nlEmail" placeholder="Tavs e-pasts">
+      <button onclick="subscribe()">Pierakstīties →</button>
+    </div>
+    <p class="nl-note">Bez surogātpasta. Atrakstīties jebkurā laikā.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ FOOTER ═══════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="f-logo">LĒNĀ MODE</div>
+        <p>Mēs ticam, ka modes nākotne ir apzinīga, ētiska un skaista. Pievienojies mums šajā ceļojumā.</p>
+        <div class="socials">
+          <a href="#">📷</a><a href="#">🐦</a><a href="#">💼</a><a href="#">📘</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Izpēti</h4>
+        <ul>
+          <li><a href="#par-mums">Par lēno modi</a></li>
+          <li><a href="#principi">Mūsu principi</a></li>
+          <li><a href="#ietekme">Ietekme uz vidi</a></li>
+          <li><a href="#materiali">Dabīgie materiāli</a></li>
+          <li><a href="#zimoli">Ētiskie zīmoli</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resursi</h4>
+        <ul>
+          <li><a href="#">Iesācēja rokasgrāmata</a></li>
+          <li><a href="#">Zīmolu reitingi</a></li>
+          <li><a href="#">Remonta pamācības</a></li>
+          <li><a href="#">Latvijas zīmoli</a></li>
+          <li><a href="#">Emuārs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kopiena</h4>
+        <ul>
+          <li><a href="#">Pasākumi Rīgā</a></li>
+          <li><a href="#">Apģērbu maiņa</a></li>
+          <li><a href="#">Šūšanas pulciņi</a></li>
+          <li><a href="#">Saziņa</a></li>
+          <li><a href="#">Par mums</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Lēnā Mode. Izgatavots ar ♥ Latvijā.</p>
+      <div class="eco-badges">
+        <span>🌱 CO₂ Neitrāls</span>
+        <span>♻️ Atbildīgs saturs</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<a href="#" class="back-top" id="backTop">↑</a>
+<script>
+/* ══════════════════════════════════
+   CUSTOM CURSOR
+══════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+(function followRing() {
+  rx += (mx - rx) * .11;
+  ry += (my - ry) * .11;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(followRing);
+})();
+
+document.querySelectorAll('a, button, .pc, .tip, .brand, .mat, .fact-card, .review').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width  = '18px';
+    cursor.style.height = '18px';
+    cursor.style.background = 'var(--mustard)';
+    ring.style.width  = '52px';
+    ring.style.height = '52px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width  = '10px';
+    cursor.style.height = '10px';
+    cursor.style.background = 'var(--terracotta)';
+    ring.style.width  = '34px';
+    ring.style.height = '34px';
+  });
+});
+
+/* ══════════════════════════════════
+   NAV SCROLL STYLE
+══════════════════════════════════ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 70);
+});
+
+/* ══════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+/* ══════════════════════════════════
+   BACK TO TOP
+══════════════════════════════════ */
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', () => {
+  backTop.classList.toggle('visible', window.scrollY > 500);
+});
+
+/* ══════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════ */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  revealObserver.observe(el);
+});
+
+/* ══════════════════════════════════
+   COUNTER ANIMATION
+══════════════════════════════════ */
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target.classList.contains('done')) {
+      e.target.classList.add('done');
+      const target = +e.target.dataset.target;
+      let current = 0;
+      const step = target / 55;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        e.target.textContent = Math.round(current);
+        if (current >= target) clearInterval(timer);
+      }, 28);
+    }
+  });
+}, { threshold: 0.6 });
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+/* ══════════════════════════════════
+   HERO PARALLAX
+══════════════════════════════════ */
+const heroLeft = document.querySelector('.hero-left');
+window.addEventListener('scroll', () => {
+  if (window.scrollY < window.innerHeight) {
+    heroLeft.style.transform = `translateY(${window.scrollY * 0.13}px)`;
+  }
+});
+
+/* ══════════════════════════════════
+   SMOOTH SCROLL
+══════════════════════════════════ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+/* ══════════════════════════════════
+   NEWSLETTER SUBSCRIBE
+══════════════════════════════════ */
+function subscribe() {
+  const input = document.getElementById('nlEmail');
+  const btn   = document.querySelector('.nl-form button');
+  if (input.value && input.value.includes('@')) {
+    btn.textContent = '✓ Paldies!';
+    btn.style.background = 'var(--sage)';
+    btn.style.color = '#fff';
+    input.value = '';
+    setTimeout(() => {
+      btn.textContent = 'Pierakstīties →';
+      btn.style.background = '';
+      btn.style.color = '';
+    }, 3000);
+  } else {
+    input.style.borderColor = '#ff6b6b';
+    input.placeholder = 'Lūdzu ievadi derīgu e-pastu!';
+    setTimeout(() => {
+      input.style.borderColor = '';
+      input.placeholder = 'Tavs e-pasts';
+    }, 2500);
+  }
+}
+</script></body>
+</html> 
